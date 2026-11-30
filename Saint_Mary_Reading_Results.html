@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نتائج القراءة الأسبوعية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, warm, practical — a teacher's weekly tool, opened on a phone.
+   IDEA: the paper Reading Assessment Form, turned into a stack of student slips.
+   PICTURE: the class list itself, each girl a slip with her scores and a green send button.
+   COLOUR and TYPE: school navy #1d3a8a, paper white, WhatsApp green for sending. Cairo.
+   LAYOUT: sticky class switcher, week strip, then one column of slips. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fb,#0c1224);--card:light-dark(#fff,#151d36);--ink:light-dark(#141a2e,#e9edf8);
+--mute:light-dark(#5d6680,#9aa5c4);--line:light-dark(#dfe4f0,#26304f);--navy:light-dark(#1d3a8a,#8fb0ff);
+--navyBg:light-dark(#1d3a8a,#13245a);--wa:#1fa855;--waDk:#168a45;--warn:light-dark(#b45309,#fbbf24);--soft:light-dark(#eef2fc,#1b2647)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--navyBg);color:#fff;padding:18px max(4vw,14px) 14px}
+header h1{margin:0;font-size:22px;line-height:1.2;font-weight:800}
+header p{margin:2px 0 0;opacity:.8;font-size:14px}
+.bar{position:sticky;top:0;z-index:5;background:var(--navyBg);padding:0 max(4vw,14px) 12px;display:flex;gap:8px;flex-wrap:wrap}
+.seg{display:flex;background:rgba(255,255,255,.12);border-radius:12px;padding:3px;gap:3px}
+.seg button{border:0;background:none;color:#fff;padding:8px 14px;border-radius:9px;min-height:40px;cursor:pointer;font-weight:600}
+.seg button.on{background:#fff;color:#1d3a8a}
+main{max-width:760px;margin:0 auto;padding:14px max(3vw,12px) 80px}
+.week{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.week label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>div{flex:1 1 180px}
+input[type=text],input[type=tel],input[type=date],textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+input:focus-visible,button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.prog{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:var(--mute)}
+.prog .track{flex:1;height:8px;background:var(--soft);border-radius:8px;overflow:hidden}
+.prog .fill{height:100%;background:var(--wa);transition:width .3s}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:10px;min-height:44px;cursor:pointer;font-weight:600;font-size:14px}
+.btn.pri{background:var(--navyBg);border-color:var(--navyBg);color:#fff}
+.slip{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.slip.sent{border-color:var(--wa);box-shadow:inset 4px 0 0 var(--wa)}
+.slip.abs{opacity:.75}
+.top{display:flex;align-items:center;gap:10px}
+.num{width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--navy);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.name{flex:1;font-weight:700;font-size:17px;direction:ltr;text-align:right;line-height:1.3}
+.name small{display:block;font-weight:400;font-size:13px;color:var(--mute);direction:ltr}
+.tot{font-weight:800;font-size:20px;color:var(--navy);white-space:nowrap;direction:ltr}
+.tot span{font-size:13px;color:var(--mute);font-weight:600}
+.sc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.sc label{display:block;font-size:12px;color:var(--mute);text-align:center;line-height:1.2;min-height:2.4em;direction:ltr}
+.sc input{width:100%;text-align:center;font-size:18px;font-weight:700;padding:8px 2px;border:1px solid var(--line);border-radius:10px;background:var(--bg);direction:ltr}
+.sc input.bad{border-color:#dc2626}
+.foot{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
+.foot input{flex:1 1 160px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;min-height:40px;cursor:pointer;font-size:13px;font-weight:600}
+.chip.on{background:var(--warn);border-color:var(--warn);color:#fff}
+.wa{display:inline-flex;align-items:center;gap:6px;background:var(--wa);color:#fff;text-decoration:none;border-radius:10px;padding:8px 16px;min-height:44px;font-weight:700;white-space:nowrap}
+.wa:hover{background:var(--waDk)}
+.wa.off{background:var(--line);color:var(--mute);pointer-events:none}
+.wa svg{width:18px;height:18px;fill:currentColor}
+.ok{font-size:13px;color:var(--wa);font-weight:700}
+.warn{font-size:13px;color:var(--warn)}
+.st{display:grid;grid-template-columns:28px minmax(0,1.3fr) minmax(0,1fr) 40px;gap:8px;align-items:center;margin-bottom:8px}
+.st input{direction:ltr;text-align:left}
+.x{border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer;min-height:44px}
+.hint{font-size:14px;color:var(--mute);margin:0 0 10px}
+dialog{border:0;border-radius:16px;padding:18px;background:var(--card);color:var(--ink);width:min(560px,94vw)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h3{margin:0 0 8px;font-size:18px}
+textarea{min-height:160px;direction:ltr;text-align:left}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#141a2e;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.save{font-size:12px;opacity:.75}
+@media(max-width:600px){.st{grid-template-columns:24px minmax(0,1fr) 36px}.st .ph{grid-column:2/3}.st .x{grid-row:1/3;grid-column:3}}
+@media(prefers-reduced-motion:reduce){.prog .fill,.toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>نتائج القراءة الأسبوعية</h1>
+  <p>Saint Mary Language School for Girls · <span class="save" id="save">جارٍ التحميل…</span></p>
+</header>
+<div class="bar">
+  <div class="seg" id="cls"></div>
+  <div class="seg" id="mode">
+    <button data-m="grades" class="on">الدرجات والإرسال</button>
+    <button data-m="people">الطالبات والأرقام</button>
+  </div>
+</div>
+<main id="app"></main>
+
+<dialog id="dlg">
+  <h3 id="dTitle"></h3>
+  <p class="hint" id="dHint"></p>
+  <img id="dImg" alt="" style="display:none;width:100%;border-radius:12px;margin-bottom:8px">
+  <textarea id="dText"></textarea>
+  <div class="tools">
+    <button class="btn pri" id="dOk">تمام</button>
+    <button class="btn" id="dCopy">نسخ</button>
+    <button class="btn" id="dClose">إلغاء</button>
+  </div>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const WA='<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>';
+const CLASSES={
+ "1A":{label:"KG1 · 1A",title:"KG 1",crit:["Letters","Sounds","Blending","CVC Words"],focus:"Letter Ee + Sentences",
+  names:["Bible Fady","Dalida Mohamed","Emily Abanoub","Farha Ahmed","Farida Mahmoud","Farida Mohamed","Jana Omar","Kinda Ayman","Lara Ahmed","Latoya Amir","Lily Wael","Maka Mohamed","Malika Mohamed","Manuela Milad","Mariam Ayman","Mariam Mohamed Awadallah","Mariam Mohamed Sayed","Marly Mina","Mena Momen","Mirel Mina","Parthenia Barakat","Parthenia Gerges","Perla Ayman","Perla Rady","Reema Mohamed"],
+  absent:["Farha Ahmed","Perla Ayman","Reema Mohamed"],low:{}},
+ "2B":{label:"KG2 · 2B",title:"KG 2",crit:["Letters & sounds","Blending","Sentences","Fluency"],focus:"Sound ng + Sentence",
+  names:["Ayla Sameh","Cindrella Mahmoud","Elaria Mina","Farida Ahmed","Farida Kareem","Farida Essam","Gamila Hatem","Hoor Hisham","Jouri Ayman","Karma Farag","Karma Mohamed","Lavinia Stevan","Lelia Sayed","Mariam Ahmed","Mayven Michael","Merola Basiluos","Nelly Karem","Perla Mahmoud","Reman Mohamed","Sedra Haitham","Sophie Ahmed"],
+  absent:["Karma Mohamed","Reman Mohamed"],low:{"Sophie Ahmed":[3,3,3,2]}}
+};
+const KEY="stmary-reading-v1";
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+let uid=0;const nid=()=>Date.now().toString(36)+(uid++);
+
+function seed(){
+  const s={cur:"1A",mode:"grades",sign:"Mrs. Merna & Mrs. Marina",classes:{}};
+  for(const [k,c] of Object.entries(CLASSES)){
+    const students=c.names.map(n=>({id:nid(),name:n,phone:""}));
+    const scores={};
+    students.forEach(st=>{scores[st.id]={v:c.absent.includes(st.name)?["","","",""]:(c.low[st.name]||[5,5,5,5]).map(String),abs:c.absent.includes(st.name),note:"",sent:false}});
+    s.classes[k]={crit:c.crit.slice(),students,week:{date:today(),focus:c.focus,scores},history:[]};
+  }
+  return s;
+}
+let S=null;
+try{const raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)}catch(e){}
+if(!S||!S.classes)S=seed();
+if(!S.fmt)S.fmt="img";
+const fixSign=()=>{if(S.sign==="Miss Merna & Miss Marina")S.sign="Mrs. Merna & Mrs. Marina"};fixSign();
+
+/* ---- saving: browser + private db copy ---- */
+let db=null,ref=null,timer=null,busy=false,again=false;
+function saveNow(){
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  clearTimeout(timer);timer=setTimeout(pushDb,900);
+}
+async function pushDb(){
+  if(!ref)return;
+  if(busy){again=true;return}
+  busy=true;$("#save").textContent="جارٍ الحفظ…";
+  try{await ref.set({json:JSON.stringify(S),at:Date.now()});$("#save").textContent="محفوظ ✓"}
+  catch(e){$("#save").textContent="محفوظ على الجهاز ده بس"}
+  busy=false;if(again){again=false;pushDb()}
+}
+(async()=>{
+  const fallback=setTimeout(()=>{if(!ref)$("#save").textContent="محفوظ على الجهاز ده"},10000);
+  try{
+    if(!window.claude||!claude.use){$("#save").textContent="محفوظ على الجهاز ده";return}
+    db=await claude.use("db");const user=await claude.use("user");
+    const id=user&&await user.id();
+    if(!db||!id){$("#save").textContent="محفوظ على الجهاز ده";return}
+    ref=db.doc("data/users/"+id+"/state");
+    const snap=await ref.get();clearTimeout(fallback);
+    if(snap.exists){const d=snap.data();try{const r=JSON.parse(d.json);if(r&&r.classes){S=r;fixSign();try{localStorage.setItem(KEY,d.json)}catch(e){}render()}}catch(e){}}
+    else await pushDb();
+    $("#save").textContent="محفوظ ✓";
+  }catch(e){$("#save").textContent="محفوظ على الجهاز ده"}
+})();
+
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("on"),2200)}
+
+/* ---- helpers ---- */
+const C=()=>S.classes[S.cur];
+function rec(id){const w=C().week;return w.scores[id]||(w.scores[id]={v:["","","",""],abs:false,note:"",sent:false})}
+function total(r){return r.v.reduce((a,x)=>a+(parseFloat(x)||0),0)}
+function filled(r){return r.v.every(x=>x!==""&&!isNaN(parseFloat(x)))}
+function phone(p){
+  let d=String(p||"").replace(/[^\d+]/g,"");
+  d=d.replace(/^\+/,"").replace(/^00/,"");
+  d=d.replace(/[^\d]/g,"");
+  if(/^01\d{9}$/.test(d))d="2"+d;
+  if(/^1\d{9}$/.test(d))d="20"+d;
+  return d.length>=10?d:"";
+}
+function msg(st,r){
+  const c=C(),meta=CLASSES[S.cur]||{title:""};
+  const bye="\n\nBest regards,\n"+(S.sign||"")+"\nSaint Mary Language School";
+  if(S.fmt!=="text") return "Good evening, dear Mom,\nHere is *"+st.name+"*'s weekly reading assessment"+(c.week.focus?" ("+c.week.focus+")":"")+"."+bye;
+  const head="Good evening, dear Mom,\nHere is *"+st.name+"*'s weekly reading assessment.\n"+meta.title+" - Class "+S.cur+(c.week.focus?"\nThis week: "+c.week.focus:"")+(c.week.date?"\nDate: "+c.week.date:"");
+  let body;
+  if(r.abs) body="\n\n"+st.name+" was absent for this week's assessment. We will assess her next week.";
+  else body="\n\n"+c.crit.map((k,i)=>"- "+k+": "+r.v[i]+"/5").join("\n")+"\n\n*Total: "+total(r)+"/"+(c.crit.length*5)+"* - "+level(total(r),c.crit.length*5)[0];
+  const note=r.note.trim()?"\n\nNote: "+r.note.trim():"";
+  return head+body+note+bye;
+}
+/* ---- image card ---- */
+function level(t,m){const p=t/m;return p>=.9?["Excellent","ممتازة"]:p>=.75?["Very Good","جيد جدًا"]:p>=.5?["Good","جيدة"]:["Keep Practicing","محتاجة تمرين أكتر"]}
+function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()}
+function star(x,cx,cy,R,fill){x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rad=i%2?R*.45:R;x.lineTo(cx+rad*Math.cos(a),cy+rad*Math.sin(a))}x.closePath();x.fillStyle=fill;x.fill()}
+function fit(x,t,max,size,w){let s=size;do{x.font=w+" "+s+"px Cairo, sans-serif";s-=2}while(x.measureText(t).width>max&&s>20)}
+const fontsReady=Promise.all(["800 60px Cairo","700 44px Cairo","600 30px Cairo","400 30px Cairo"].map(f=>document.fonts.load(f).catch(()=>{})));
+async function card(st,r){
+  await Promise.race([fontsReady,new Promise(res=>setTimeout(res,1500))]);
+  const c=C(),meta=CLASSES[S.cur]||{title:""},W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  const x=cv.getContext("2d"),NAVY="#1d3a8a",GOLD="#f2b705",INK="#141a2e",MUTE="#5d6680";
+  x.fillStyle="#f4f6fb";x.fillRect(0,0,W,H);
+  x.fillStyle=NAVY;x.fillRect(0,0,W,300);
+  x.fillStyle="rgba(255,255,255,.07)";for(let i=0;i<6;i++){x.beginPath();x.arc(W-60-i*15,40,120+i*55,0,7);x.fill()}
+  x.textAlign="center";x.direction="ltr";x.fillStyle="#fff";
+  x.font="600 30px Cairo, sans-serif";x.fillText("Saint Mary Language School for Girls",W/2,78);
+  x.font="800 60px Cairo, sans-serif";x.fillText("Weekly Reading Report",W/2,160);
+  x.font="400 30px Cairo, sans-serif";x.fillStyle="#cdd8f6";x.fillText(meta.title+"  ·  Class "+S.cur+"  ·  "+(c.week.date||""),W/2,222);
+  // paper
+  x.shadowColor="rgba(20,26,46,.12)";x.shadowBlur=30;x.shadowOffsetY=10;x.fillStyle="#fff";rr(x,60,250,W-120,H-330,36);x.fill();x.shadowColor="transparent";
+  x.fillStyle=MUTE;x.font="400 28px Cairo, sans-serif";x.fillText("Student",W/2,320);
+  x.fillStyle=INK;fit(x,st.name,W-200,64,"800");x.fillText(st.name,W/2,395);
+  if(c.week.focus){x.font="600 28px Cairo, sans-serif";const t="This week: "+c.week.focus,tw=x.measureText(t).width+60;x.fillStyle="#eef2fc";rr(x,(W-tw)/2,425,tw,56,28);x.fill();x.fillStyle=NAVY;x.fillText(t,W/2,463)}
+  const max=c.crit.length*5;
+  if(r.abs){
+    x.fillStyle=INK;x.font="700 44px Cairo, sans-serif";x.fillText("Absent this week",W/2,640);
+    x.fillStyle=MUTE;x.font="400 32px Cairo, sans-serif";x.fillText("We will assess her next week.",W/2,700);
+  }else{
+    c.crit.forEach((k,i)=>{const y=540+i*96,v=parseFloat(r.v[i])||0;
+      x.textAlign="left";x.fillStyle=INK;x.font="600 34px Cairo, sans-serif";x.fillText(k,120,y+12);
+      for(let j=0;j<5;j++)star(x,620+j*58,y,24,j<Math.round(v)?GOLD:"#e3e7f1");
+      x.textAlign="right";x.fillStyle=NAVY;x.font="800 36px Cairo, sans-serif";x.fillText(r.v[i]+"/5",W-120,y+13);
+      if(i<c.crit.length-1){x.fillStyle="#eef0f6";x.fillRect(120,y+48,W-240,2)}});
+    x.textAlign="center";const t=total(r),[en,ar]=level(t,max),cy=1000;
+    x.fillStyle=NAVY;x.beginPath();x.arc(W/2-170,cy,95,0,7);x.fill();
+    x.strokeStyle=GOLD;x.lineWidth=10;x.beginPath();x.arc(W/2-170,cy,95,-Math.PI/2,-Math.PI/2+2*Math.PI*t/max);x.stroke();
+    x.fillStyle="#fff";x.font="800 62px Cairo, sans-serif";x.fillText(String(t),W/2-170,cy+12);x.font="400 26px Cairo, sans-serif";x.fillText("out of "+max,W/2-170,cy+50);
+    x.textAlign="left";x.fillStyle=INK;x.font="800 50px Cairo, sans-serif";x.fillText(en,W/2-40,cy-8);
+    x.fillStyle=MUTE;x.font="600 30px Cairo, sans-serif";x.fillText("Weekly reading score",W/2-40,cy+44);
+    if(t===max)for(let j=0;j<3;j++)star(x,W/2+20+j*50,cy-90,18,GOLD);
+  }
+  x.textAlign="center";
+  if(!r.note.trim()&&!r.abs){x.fillStyle=NAVY;x.font="600 32px Cairo, sans-serif";x.fillText(total(r)/max>=.75?"Keep shining, little reader!":"Let's keep practicing together!",W/2,1171)}
+  if(r.note.trim()){x.fillStyle="#fff8e1";rr(x,110,1125,W-220,70,18);x.fill();x.fillStyle=INK;fit(x,r.note.trim(),W-280,30,"600");x.direction=/[؀-ۿ]/.test(r.note)?"rtl":"ltr";x.fillText(r.note.trim(),W/2,1171);x.direction="ltr"}
+  x.fillStyle=MUTE;x.font="400 28px Cairo, sans-serif";x.fillText("With love, "+(S.sign||""),W/2,H-40);
+  return cv;
+}
+let dl=null;(async()=>{try{if(window.claude&&claude.use)dl=await claude.use("downloads")}catch(e){}})();
+async function saveCard(st,r){
+  const cv=await card(st,r);
+  const blob=await new Promise(res=>cv.toBlob(res,"image/jpeg",.9));
+  const fname=(st.name.replace(/[^\w\- ]+/g,"").trim()||"report").replace(/\s+/g,"_")+"_"+(C().week.date||"")+".jpg";
+  if(dl){try{await dl.save({filename:fname,data:blob});toast("اتحفظت الصورة — دوسي إرسال وابعتيها من المعرض");return}catch(e){}}
+  if(!dl){try{const u=URL.createObjectURL(blob),el=document.createElement("a");el.href=u;el.download=fname;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("اتحفظت الصورة — دوسي إرسال وابعتيها من المعرض");return}catch(e){}}
+  dialog("صورة "+st.name,"اضغطي مطوّل على الصورة واختاري «حفظ الصورة»، وبعدين دوسي إرسال وابعتيها من المعرض.","",null,cv.toDataURL("image/jpeg",.9));
+}
+function link(st,r){const p=phone(st.phone);return p?"https://api.whatsapp.com/send?phone="+p+"&text="+encodeURIComponent(msg(st,r)):""}
+
+/* ---- render ---- */
+function render(){
+  $("#cls").innerHTML=Object.keys(S.classes).map(k=>`<button data-c="${esc(k)}" class="${k===S.cur?"on":""}">${esc((CLASSES[k]||{}).label||k)}</button>`).join("");
+  document.querySelectorAll("#mode button").forEach(b=>b.classList.toggle("on",b.dataset.m===S.mode));
+  S.mode==="people"?people():grades();
+}
+function grades(){
+  const c=C(),w=c.week,max=c.crit.length*5;
+  const sent=c.students.filter(s=>rec(s.id).sent).length;
+  let h=`<section class="week">
+    <div class="row">
+      <div><label for="focus">موضوع الأسبوع</label><input type="text" id="focus" dir="ltr" value="${esc(w.focus)}"></div>
+      <div style="flex:0 1 170px"><label for="date">التاريخ</label><input type="date" id="date" value="${esc(w.date)}"></div>
+    </div>
+    <div class="prog"><span>اتبعت ${sent} من ${c.students.length}</span><div class="track"><div class="fill" style="width:${c.students.length?sent/c.students.length*100:0}%"></div></div></div>
+    <div class="tools">
+      <button class="btn" id="all5">كل الحاضرين ٥/٥</button>
+      <button class="btn pri" id="newWeek">أسبوع جديد</button>
+      <button class="btn" id="preview">معاينة</button>
+      <button class="btn" id="fmt">الشكل: ${S.fmt==="text"?"رسالة نص":"صورة"}</button>
+    </div></section>`;
+  h+=c.students.map((st,i)=>{
+    const r=rec(st.id),L=link(st,r),ok=r.abs||filled(r);
+    return `<article class="slip ${r.sent?"sent":""} ${r.abs?"abs":""}" data-id="${esc(st.id)}">
+      <div class="top"><span class="num">${i+1}</span>
+        <div class="name">${esc(st.name)}<small>${st.phone?esc(st.phone):"—"}</small></div>
+        <div class="tot">${r.abs?'<span>غياب</span>':(filled(r)?total(r):"–")+`<span> / ${max}</span>`}</div></div>
+      ${r.abs?"":`<div class="sc">${c.crit.map((k,j)=>`<div><label for="s${esc(st.id)}_${j}">${esc(k)}</label><input id="s${esc(st.id)}_${j}" inputmode="decimal" data-j="${j}" value="${esc(r.v[j])}" class="${r.v[j]!==""&&!(+r.v[j]>=0&&+r.v[j]<=5)?"bad":""}"></div>`).join("")}</div>`}
+      <div class="foot">
+        <input type="text" class="note" placeholder="ملاحظة للأم (اختياري)" value="${esc(r.note)}">
+        <button class="chip ${r.abs?"on":""}" data-act="abs">غياب</button>
+        ${S.fmt!=="text"?`<button class="chip" data-act="img" ${ok?"":"disabled"}>صورة</button>`:""}
+        <a class="wa ${L&&ok?"":"off"}" href="${L&&ok?esc(L):"#"}" target="_blank" rel="noopener" data-act="send">${WA}${r.sent?"إرسال تاني":"إرسال"}</a>
+      </div>
+      ${!st.phone?'<div class="warn">مفيش رقم للمامي — ضيفيه من «الطالبات والأرقام»</div>':(!phone(st.phone)?'<div class="warn">الرقم مش مظبوط</div>':"")}
+      ${r.sent?'<div class="ok">✓ اتبعتت</div>':""}
+    </article>`}).join("");
+  $("#app").innerHTML=h;
+}
+function people(){
+  const c=C();
+  const missing=c.students.filter(s=>!phone(s.phone)).length;
+  $("#app").innerHTML=`<section class="week">
+    <p class="hint">سجّلي رقم واتساب المامي لكل بنت مرة واحدة بس، وهيفضل محفوظ كل أسبوع. ${missing?`<b>ناقص ${missing} رقم.</b>`:"كل الأرقام موجودة ✓"}</p>
+    <div class="tools">
+      <button class="btn pri" id="bulk">لصق الأرقام مرة واحدة</button>
+      <button class="btn" id="add">إضافة طالبة</button>
+      <button class="btn" id="backup">نسخة احتياطية</button>
+      <button class="btn" id="restore">استرجاع</button>
+    </div>
+    <div style="margin-top:12px"><label for="sign" style="font-size:13px;color:var(--mute)">التوقيع في آخر الرسالة</label><input type="text" id="sign" value="${esc(S.sign)}"></div>
+  </section>
+  <section class="week">${c.students.map((st,i)=>`<div class="st" data-id="${esc(st.id)}">
+    <span class="num">${i+1}</span>
+    <input type="text" class="nm" aria-label="اسم الطالبة" value="${esc(st.name)}">
+    <input type="tel" class="ph" inputmode="tel" aria-label="رقم المامي" placeholder="01xxxxxxxxx" value="${esc(st.phone)}">
+    <button class="x" data-act="del" aria-label="حذف">×</button></div>`).join("")}</section>`;
+}
+
+/* ---- dialog ---- */
+let onOk=null;
+function dialog(title,hint,text,ok,img){const im=$("#dImg");im.style.display=img?"block":"none";if(img)im.src=img;else im.removeAttribute("src");$("#dText").style.display=(img&&!text&&!ok)?"none":"";$("#dTitle").textContent=title;$("#dHint").textContent=hint;$("#dText").value=text||"";onOk=ok;$("#dOk").style.display=ok?"":"none";$("#dlg").showModal()}
+$("#dClose").onclick=()=>$("#dlg").close();
+$("#dOk").onclick=()=>{const f=onOk;$("#dlg").close();if(f)f($("#dText").value)};
+$("#dCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("#dText").value);toast("اتنسخ")}catch(e){$("#dText").select();toast("اضغطي مطوّل واختاري نسخ")}};
+
+/* ---- events ---- */
+$("#cls").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.cur=b.dataset.c;saveNow();render();scrollTo(0,0)});
+$("#mode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.mode=b.dataset.m;saveNow();render()});
+const app=$("#app");
+app.addEventListener("input",e=>{
+  const t=e.target,c=C();
+  if(t.id==="focus"){c.week.focus=t.value;return saveNow()}
+  if(t.id==="date"){c.week.date=t.value;return saveNow()}
+  if(t.id==="sign"){S.sign=t.value;return saveNow()}
+  const slip=t.closest(".slip"),row=t.closest(".st");
+  if(slip){const r=rec(slip.dataset.id);
+    if(t.dataset.j!=null){r.v[+t.dataset.j]=t.value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).trim();r.sent=false}
+    if(t.classList.contains("note")){r.note=t.value;r.sent=false}
+    saveNow();refreshSlip(slip);
+  }
+  if(row){const st=c.students.find(s=>s.id===row.dataset.id);if(!st)return;
+    if(t.classList.contains("nm"))st.name=t.value;
+    if(t.classList.contains("ph"))st.phone=t.value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+    saveNow();
+  }
+});
+function refreshSlip(slip){
+  const c=C(),st=c.students.find(s=>s.id===slip.dataset.id),r=rec(st.id),max=c.crit.length*5;
+  slip.querySelector(".tot").innerHTML=r.abs?'<span>غياب</span>':(filled(r)?total(r):"–")+`<span> / ${max}</span>`;
+  slip.querySelectorAll(".sc input").forEach(i=>i.classList.toggle("bad",i.value!==""&&!(+r.v[+i.dataset.j]>=0&&+r.v[+i.dataset.j]<=5)));
+  const a=slip.querySelector(".wa"),L=link(st,r),ok=r.abs||filled(r);
+  a.href=L&&ok?L:"#";a.classList.toggle("off",!(L&&ok));
+  slip.classList.toggle("sent",r.sent);const okEl=slip.querySelector(".ok");if(okEl&&!r.sent)okEl.remove();
+}
+app.addEventListener("click",e=>{
+  const t=e.target.closest("button,a");if(!t)return;const c=C();
+  const slip=t.closest(".slip"),row=t.closest(".st");
+  if(t.dataset.act==="abs"&&slip){const r=rec(slip.dataset.id);r.abs=!r.abs;r.sent=false;saveNow();grades();return}
+  if(t.dataset.act==="img"&&slip){if(t.dataset.busy)return;const st=c.students.find(s=>s.id===slip.dataset.id);t.dataset.busy=1;t.textContent="لحظة…";
+    saveCard(st,rec(st.id)).finally(()=>{delete t.dataset.busy;t.textContent="✓ صورة"});return}
+  if(t.dataset.act==="send"&&slip){if(t.classList.contains("off")){e.preventDefault();return}
+    const r=rec(slip.dataset.id);setTimeout(()=>{r.sent=true;saveNow();grades()},400);return}
+  if(t.dataset.act==="del"&&row){const st=c.students.find(s=>s.id===row.dataset.id);
+    dialog("حذف "+st.name+"؟","اكتبي «حذف» واضغطي تمام عشان تتأكدي.","",v=>{if(v.trim()==="حذف"){c.students=c.students.filter(s=>s.id!==st.id);delete c.week.scores[st.id];saveNow();people()}});return}
+  switch(t.id){
+    case "all5":c.students.forEach(s=>{const r=rec(s.id);if(!r.abs){r.v=c.crit.map(()=>"5");r.sent=false}});saveNow();grades();toast("اتحط ٥ لكل الحاضرين — عدّلي اللي محتاج");break;
+    case "newWeek":
+      dialog("أسبوع جديد","هيتمسح جدول الدرجات وعلامات الإرسال، والأسماء والأرقام هتفضل زي ما هي. اكتبي موضوع الأسبوع الجديد واضغطي تمام.","",v=>{
+        c.history.unshift({date:c.week.date,focus:c.week.focus,scores:c.week.scores});c.history=c.history.slice(0,30);
+        c.week={date:today(),focus:v.trim(),scores:{}};saveNow();grades();scrollTo(0,0);toast("بدأ أسبوع جديد")});break;
+    case "preview":{const st=c.students.find(s=>!rec(s.id).abs)||c.students[0];if(!st)break;
+      if(S.fmt==="text")dialog("شكل الرسالة","ده اللي هيوصل لمامي "+st.name+":",msg(st,rec(st.id)),null);
+      else card(st,rec(st.id)).then(cv=>dialog("شكل الصورة","دي الصورة اللي هتوصل لمامي "+st.name+"، ومعاها الرسالة دي:",msg(st,rec(st.id)),null,cv.toDataURL("image/png")));break}
+    case "fmt":S.fmt=S.fmt==="text"?"img":"text";saveNow();grades();break;
+    case "add":c.students.push({id:nid(),name:"اسم الطالبة",phone:""});saveNow();people();app.querySelector(".st:last-child .nm").select();break;
+    case "bulk":dialog("لصق الأرقام","حطي رقم في كل سطر بنفس ترتيب أسماء الفصل (١، ٢، ٣…). ممكن تنسخيهم من Excel. السطر الفاضي بيسيب الرقم القديم زي ما هو.",c.students.map(s=>s.phone).join("\n"),v=>{
+        const L=v.split(/\r?\n/);c.students.forEach((s,i)=>{if(L[i]!=null&&L[i].trim())s.phone=L[i].trim().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))});saveNow();people();toast("اتحفظت الأرقام")});break;
+    case "backup":dialog("نسخة احتياطية","انسخي النص ده واحفظيه في ملاحظات الموبايل أو ابعتيه لنفسك على واتساب.",JSON.stringify(S),null);break;
+    case "restore":dialog("استرجاع","الصقي النسخة الاحتياطية هنا واضغطي تمام.","",v=>{try{const r=JSON.parse(v);if(!r.classes)throw 0;S=r;saveNow();render();toast("اترجعت البيانات")}catch(e){toast("النص ده مش نسخة صحيحة")}});break;
+  }
+});
+render();
+}
+</script>
+</body>
+</html>
